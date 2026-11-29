@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.2.0
+
+### Minor Changes
+
+- b8d102a: `relay.yml` takes `avrea`, `luxor`, `flamewill` and `homemade` inputs, so RelayRunner can route a job to Avrea, Luxor, FlameWill and Homemade runners.
+
 ## 1.1.0
 
 ### Minor Changes
