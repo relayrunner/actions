@@ -58,6 +58,10 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
 | `lizard` | The [Lizard](https://lizard.build/ci) runner label to use, such as `lizard-medium-ubuntu-2404`. It must start with `lizard-`. Lizard runs organizations' repositories only. |
 | `groundbox` | The [Groundbox](https://groundbox.dev/docs/ci) runner label to use, such as `groundbox-4vcpu`. It must be `groundbox` or start with `groundbox-`. |
 | `checklane` | The [Checklane](https://checklane.sh/docs) runner label to use, such as `checklane-4vcpu`. It must be `checklane` or start with `checklane-`. |
+| `avrea` | The [Avrea](https://docs.avrea.com/runners/) runner label to use, such as `avrea-ubuntu-24.04-4-vcpu`. It must start with `avrea-`. |
+| `luxor` | The [Luxor](https://luxor.ai/docs/runners/sizes) runner label to use, such as `luxor-ubuntu-medium-4c-8g`. It must start with `luxor-` (or the older `tenki-`). |
+| `flamewill` | The [FlameWill](https://flamewill.com/docs/) runner label to use, such as `flamewill-4vcpu-16gb-ubuntu-2404`. It must start with `flamewill-`. FlameWill runs Linux Arm only, for organizations' repositories. |
+| `homemade` | The [Homemade](https://docs.homemade.dev/ci-runners) runner label to use, such as `homemade-small`. It must start with `homemade-`. Homemade runs organizations' repositories only. |
 | `runs-on` | The [RunsOn](https://runs-on.com) runner label to use, as one label, such as `runs-on=${{ github.run_id }}/runner=2cpu-linux-x64`. |
 
 ```yaml
@@ -116,7 +120,7 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
   ```
 
 - **Public repositories never run on your machines.** RelayRunner skips machines for a public repository's jobs, so give them a `github` label. In an organization, their relay job only runs if the Default runner group allows public repositories. Public repositories on a personal account need no setting.
-- **Hosted providers need their own GitHub App.** RelayRunner only hands the job a label, so the provider's GitHub App (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft, Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox or Checklane) must be installed on the repository's owner. RelayRunner can't see a provider's capacity, so its step always takes a job with one of its labels, public repositories included. The exceptions: Boat and BerryBox refuse public repositories, so RelayRunner skips them for those, and StarSling, Monk CI, Latchkey, BerryBox and Lizard only run organizations' repositories, so RelayRunner skips them for personal accounts.
+- **Hosted providers need their own GitHub App.** RelayRunner only hands the job a label, so the provider's GitHub App (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft, Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill or Homemade) must be installed on the repository's owner. RelayRunner can't see a provider's capacity, so its step always takes a job with one of its labels, public repositories included. The exceptions: Boat and BerryBox refuse public repositories, so RelayRunner skips them for those, and StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade only run organizations' repositories, so RelayRunner skips them for personal accounts.
 - **The relay waits for RelayRunner.** If the App isn't installed, or RelayRunner can't be reached, the relay job stays queued until GitHub gives up on it, after 24 hours.
 - **The relay appears as `relay / RelayRunner`** in your workflow run.
 

@@ -21,9 +21,9 @@
 # runner minutes are billed. When no runner fits, the gateway fails the relay job with the reason,
 # and the job that needs it doesn't start. Public repos never get a machine. A hosted provider
 # (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft,
-# Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane) needs its own GitHub App
-# installed on the org. Boat and BerryBox skip public repos, and StarSling, Monk CI, Latchkey, BerryBox and
-# Lizard skip personal accounts.
+# Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill,
+# Homemade) needs its own GitHub App installed on the org. Boat and BerryBox skip public repos, and
+# StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade skip personal accounts.
 #
 # One relay routes one job: a machine label can only be claimed once, so give each job that should
 # be able to run on a machine its own relay.
@@ -97,6 +97,18 @@ on:
         type: string
       checklane:
         description: Checklane runner label for this job, such as checklane-4vcpu. Leave it out if the job shouldn't run on Checklane.
+        type: string
+      avrea:
+        description: Avrea runner label for this job, such as avrea-ubuntu-24.04-4-vcpu. Leave it out if the job shouldn't run on Avrea.
+        type: string
+      luxor:
+        description: Luxor runner label for this job, such as luxor-ubuntu-medium-4c-8g. Leave it out if the job shouldn't run on Luxor.
+        type: string
+      flamewill:
+        description: FlameWill runner label for this job, such as flamewill-4vcpu-16gb-ubuntu-2404. Leave it out if the job shouldn't run on FlameWill.
+        type: string
+      homemade:
+        description: Homemade runner label for this job, such as homemade-small. Leave it out if the job shouldn't run on Homemade.
         type: string
     outputs:
       runner:
