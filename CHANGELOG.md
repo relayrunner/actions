@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.1.0
+
+### Minor Changes
+
+- 7c2eed9: `relay.yml` takes a `checklane` input, so RelayRunner can route a job to Checklane runners.
+
 ## 1.0.0
 
 ### Major Changes
