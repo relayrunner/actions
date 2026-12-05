@@ -119,6 +119,10 @@ jobs:
   relay:
     name: RelayRunner
     runs-on: relayrunner
+    # The gateway claims this job like a runner, so it is handed the job's GITHUB_TOKEN and cache
+    # access. It uses neither, so the job asks for no token scopes and no cache.
+    permissions: {}
+    cache-mode: none
     outputs:
       runner: ${{ steps.route.outputs.runner }}
     steps:

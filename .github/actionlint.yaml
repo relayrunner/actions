@@ -2,3 +2,8 @@ self-hosted-runner:
   # RelayRunner's gateway answers jobs that ask for this label.
   labels:
     - relayrunner
+paths:
+  .github/workflows/relay.yml:
+    ignore:
+      # actionlint doesn't know the `cache-mode` job key yet (GitHub added it in September 2026).
+      - 'unexpected key "cache-mode" for "job" section'
