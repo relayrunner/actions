@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.4.0
+
+### Minor Changes
+
+- 62c8327: `relay.yml` takes a `jog` input, so RelayRunner can route a job to Jog runners.
+
 ## 1.3.0
 
 ### Minor Changes
