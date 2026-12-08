@@ -26,12 +26,35 @@
 # StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade skip personal accounts.
 #
 # One relay routes one job: a machine label can only be claimed once, so give each job that should
-# be able to run on a machine its own relay.
+# be able to run on a machine its own relay. Or route several jobs from one relay with `jobs`,
+# which maps each job's name to the inputs its own relay would take, and read each job's label
+# from the `runners` output:
+#
+#   jobs:
+#     relay:
+#       uses: relayrunner/actions/.github/workflows/relay.yml@v1
+#       with:
+#         jobs: |
+#           test: auto
+#           e2e: { os: linux, cpus: 8 }
+#           shard: { os: linux, cpus: 4, count: 4 }
+#     test:
+#       needs: relay
+#       runs-on: ${{ fromJSON(needs.relay.outputs.runners).test }}
+#     shard:
+#       needs: relay
+#       strategy: { matrix: { part: [1, 2, 3, 4] } }
+#       runs-on: ${{ fromJSON(needs.relay.outputs.runners).shard[strategy.job-index] }}
+#
+# Machines don't take jobs routed with `jobs`.
 name: RelayRunner relay
 
 on:
   workflow_call:
     inputs:
+      jobs:
+        description: "Routes several jobs from this relay: each job's name, mapped to `auto` or the inputs its own relay would take, such as `e2e: { os: linux, cpus: 8 }`. Add `count: N` for a matrix job's N legs. Each job reads its label from the `runners` output. Machines don't take these jobs."
+        type: string
       os:
         description: The OS the job needs, `linux`, `macos` or `windows`. Defaults to Linux when the job sets `arch` or `cpus`.
         type: string
@@ -114,6 +137,9 @@ on:
       runner:
         description: The label to put in the next job's runs-on.
         value: ${{ jobs.relay.outputs.runner }}
+      runners:
+        description: With `jobs`, a JSON object of each job's label (a list of labels for one with `count`). Read it with fromJSON, such as fromJSON(needs.relay.outputs.runners).test.
+        value: ${{ jobs.relay.outputs.runners }}
 
 jobs:
   relay:
@@ -125,6 +151,7 @@ jobs:
     cache-mode: none
     outputs:
       runner: ${{ steps.route.outputs.runner }}
+      runners: ${{ steps.route.outputs.runners }}
     steps:
       # Only runs if an ordinary runner with the `relayrunner` label takes this job. The gateway
       # reports the output itself and skips this step.
