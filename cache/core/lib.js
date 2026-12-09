@@ -98,14 +98,31 @@ function writable(dir) {
 }
 
 // How this RelayRunner Modal sandbox caches, or null off one. Volume mode: the launcher mounted the
-// repo's Volume, writable only when this job may save; nothing outside the sandbox takes part.
+// repo's Volume, writable only when this job may save the repo's cache (the default branch); nothing
+// outside the sandbox takes part. A job on another branch of the repo may get the repo's branch
+// caches Volume too, writable, and keeps its branch's own cache in a folder there.
+//   dir      the repo's cache, which every job restores from
+//   save     this job writes the repo's cache back
+//   branch   this job's branch folder, which it restores from first and writes back; or null
+//   own      where this job writes back (dir, branch or null), and `sweep`, what it tidies up
 function modal(env = process.env) {
   const dir = env.RELAYRUNNER_CACHE_DIR || VOLUME_MOUNT;
-  if (env.RELAYRUNNER_CACHE_MODE === "volume" || fs.existsSync(dir)) {
-    if (!fs.existsSync(dir)) return null;
-    return { mode: "volume", dir, save: writable(dir) };
-  }
-  return null;
+  if (!(env.RELAYRUNNER_CACHE_MODE === "volume" || fs.existsSync(dir))) return null;
+  if (!fs.existsSync(dir)) return null;
+  const save = writable(dir);
+  const branches = env.RELAYRUNNER_CACHE_BRANCHES_DIR;
+  const branch =
+    !save && branches && env.RELAYRUNNER_CACHE_BRANCH && fs.existsSync(branches) && writable(branches)
+      ? `${branches}/${slug(env.RELAYRUNNER_CACHE_BRANCH)}`
+      : null;
+  return {
+    mode: "volume",
+    dir,
+    save,
+    branch,
+    own: save ? dir : branch,
+    sweep: save ? dir : branch ? branches : null,
+  };
 }
 
 // tar for a cached directory. Docker's overlay2 data needs its whiteouts (device files), owners and

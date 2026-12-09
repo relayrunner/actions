@@ -7,8 +7,8 @@ async function post() {
   if (!backend || backend === "actions-cache" || backend === "blacksmith") return;
   const started = Date.now();
   const modal = L.modal();
-  if (!modal?.save) {
-    L.log("not saved: only jobs from the default branch save the cache");
+  if (!modal?.own) {
+    L.log("not saved: pull requests and forks read the cache but don't save it");
     return;
   }
   const paths = L.getState("paths");
@@ -46,12 +46,12 @@ async function post() {
   L.trySh("sync");
 
   let saved = 0;
-  const dir = `${modal.dir}/${L.slug(key)}`;
+  const dir = `${modal.own}/${L.slug(key)}`;
   L.sh(`mkdir -p '${dir}'`);
   await Promise.all(
     changed.map(async (p) => {
       const t = Date.now();
-      const archive = L.archiveOf(modal.dir, key, p);
+      const archive = L.archiveOf(modal.own, key, p);
       // A temp name, flushed to the Volume, then a rename: a job that restores meanwhile gets the
       // old archive or the new one, never half of one, and a save cut off leaves the old one.
       const pending = `${archive}.${process.pid}.tmp`;

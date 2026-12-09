@@ -32,7 +32,12 @@ Output `backend` says where the cache came from: `modal-volume`, `blacksmith` or
 
 ## Where it keeps the cache
 
-- **Modal (RelayRunner sandboxes in your own Modal account).** One archive per path on the repo's cache Volume. Each path unpacks in parallel before the job and packs again after it, only when it changed. Only push, schedule and manual runs on the default branch, from the repo itself, may save: RelayRunner decides that outside the sandbox and mounts the Volume read-only for every other job, so a pull request can read the cache but never change it. A saving job deletes archives that no saving job has used for 7 days. A broken or slow archive (90 s to restore, 120 s to save) only costs that job its cache.
+- **Modal (RelayRunner sandboxes in your own Modal account).** One archive per path, unpacked in parallel before the job and packed again after it, only when it changed. RelayRunner decides who may write, outside the sandbox, and mounts everything else read-only:
+  - Push, schedule and manual runs on the **default branch** save the repo's cache, which every job starts from.
+  - The same kinds of run on **another branch** save that branch's own cache, on a separate Volume. The branch restores from its own cache first and from the repo's when it has none, so it stays warm without ever changing what the default branch restores.
+  - **Pull requests and forks** read the caches but never save.
+
+  A saving job deletes archives that no saving job has used for 7 days, including deleted branches' caches. A broken or slow archive (90 s to restore, 120 s to save) only costs that job its cache.
 - **Blacksmith.** Jobs that may save get one sticky disk per key, with each path bound into it, and `docker` uses Blacksmith's own Docker builder (so only `docker buildx build` and `docker/build-push-action` are cached there). Other jobs use actions/cache.
 - **Anywhere else** (GitHub-hosted, other runner clouds, your machines): actions/cache with the same paths. `docker` isn't cached there; use a BuildKit cache backend.
 

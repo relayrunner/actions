@@ -39,29 +39,36 @@ async function main() {
     return;
   }
 
-  const dir = modal.dir;
+  // Each path restores from the branch's own cache when it has one, else from the repo's.
+  const sourceOf = (p) => {
+    const own = modal.branch && L.archiveOf(modal.branch, key, p);
+    return own && fs.existsSync(own) ? own : L.archiveOf(modal.dir, key, p);
+  };
   // Docker only needs stopping when there's a Docker archive to restore into its dir.
   const docker =
-    paths.includes(L.DOCKER) && fs.existsSync(L.archiveOf(dir, key, L.DOCKER)) && L.stopDocker();
-  if (modal.save) {
-    // Saves cut off mid-write leave temp files; a trusted job clears any older than a day. Archives
-    // no trusted job has restored or saved for a while go too, with their emptied key folders.
-    const stale = L.trySh(`find '${dir}' -name '*.tmp' -mmin +1440 -print -delete | wc -l`);
+    paths.includes(L.DOCKER) && fs.existsSync(sourceOf(L.DOCKER)) && L.stopDocker();
+  if (modal.sweep) {
+    // Saves cut off mid-write leave temp files; a saving job clears any older than a day. Archives
+    // no saving job has restored or saved for a while go too, with their emptied folders. A branch
+    // job tidies every branch's cache, so a deleted branch's cache doesn't stay forever.
+    const stale = L.trySh(`find '${modal.sweep}' -name '*.tmp' -mmin +1440 -print -delete | wc -l`);
     if (stale && stale !== "0") L.log(`removed ${stale} leftover temp file(s)`);
     const expired = L.trySh(
-      `find '${dir}' -name '*.tar.zst' -mtime +${L.EXPIRE_DAYS} -print -delete | wc -l`,
+      `find '${modal.sweep}' -name '*.tar.zst' -mtime +${L.EXPIRE_DAYS} -print -delete | wc -l`,
     );
-    L.trySh(`find '${dir}' -mindepth 1 -type d -empty -delete`);
+    L.trySh(`find '${modal.sweep}' -mindepth 1 -type d -empty -delete`);
     if (expired && expired !== "0")
       L.log(`removed ${expired} archive(s) unused for ${L.EXPIRE_DAYS} days`);
   }
   // Each path restores on its own, all at once. Any failure (a broken archive, a slow Volume)
-  // leaves that path empty, as on a cold run: the job goes on and the next trusted job saves anew.
+  // leaves that path empty, as on a cold run: the job goes on and the next saving job saves anew.
   const broken = [];
   await Promise.all(
     paths.map(async (p) => {
       const t = Date.now();
-      const archive = L.archiveOf(dir, key, p);
+      const archive = sourceOf(p);
+      // Whether this job may write where the archive is: then it marks it used, or removes it broken.
+      const mine = !!modal.own && archive.startsWith(`${modal.own}/`);
       L.sh(`mkdir -p '${p}'`);
       if (!fs.existsSync(archive)) return L.log(`${p}: cold`);
       const clear = `find '${p}' -mindepth 1 -maxdepth 1 -exec rm -rf {} +`;
@@ -69,15 +76,16 @@ async function main() {
         // Docker's data dir starts out with what the image's dockerd wrote; the archive replaces it.
         if (p === L.DOCKER) L.sh(clear);
         await L.shAsync(`tar ${L.TAR_KEEP} -I 'zstd -T0' -xf '${archive}' -C '${p}'`, L.RESTORE_LIMIT_S);
-        // A trusted job marks the archive as used, so it doesn't expire while it's still restored.
-        if (modal.save) L.trySh(`touch -c '${archive}'`);
-        L.log(`${p}: warm (unpacked ${L.trySh(`du -sh '${archive}' | cut -f1`)} in ${L.elapsed(t)}s)`);
+        // A saving job marks the archive as used, so it doesn't expire while it's still restored.
+        if (mine) L.trySh(`touch -c '${archive}'`);
+        const where = modal.branch ? (mine ? " from this branch's cache" : " from the repo's cache") : "";
+        L.log(`${p}: warm (unpacked ${L.trySh(`du -sh '${archive}' | cut -f1`)}${where} in ${L.elapsed(t)}s)`);
       } catch (error) {
         L.trySh(clear);
         broken.push(p);
-        // A trusted job removes the broken archive now and saves this path afresh after the job,
-        // even when the job leaves it unchanged (an empty npm cache stays empty).
-        if (modal.save) L.trySh(`rm -f '${archive}'`);
+        // A saving job removes a broken archive of its own now and saves this path afresh after the
+        // job, even when the job leaves it unchanged (an empty npm cache stays empty).
+        if (mine) L.trySh(`rm -f '${archive}'`);
         console.log(`::warning::RelayRunner cache: ${p} not restored (${error.message}); this job runs without it`);
       }
     }),
@@ -93,7 +101,11 @@ async function main() {
 
   L.saveState("backend", "modal-volume");
   L.setOutput("backend", "modal-volume");
-  L.log(`ready in ${L.elapsed(started)}s (${modal.save ? "this job saves" : "read-only: this job won't save"})`);
+  L.log(
+    `ready in ${L.elapsed(started)}s (${
+      modal.save ? "this job saves" : modal.branch ? "this job saves its branch's cache" : "read-only: this job won't save"
+    })`,
+  );
 }
 
 main().catch((error) => {
