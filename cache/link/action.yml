@@ -1,0 +1,9 @@
+name: RelayRunner cache link
+description: Binds each cached path into the sticky disk at root, and unbinds them after the job. Used by ../action.yml.
+inputs:
+  root: { description: Where the sticky disk is mounted }
+  paths: { description: The paths to bind, one per line }
+runs:
+  using: node24
+  main: main.js
+  post: post.js

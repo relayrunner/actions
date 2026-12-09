@@ -4,6 +4,9 @@
 # - None left (that PR was just merged): tag v<version> from package.json and
 #   create a GitHub release. A stable release also moves the major tag (v1),
 #   which is what users follow. Pre-releases never move it.
+# - The cache action (cache/) has its own version, in cache/VERSION: a new one
+#   tags cache-v<version> and moves cache-v<major>.<minor>, which is what users
+#   follow (0.x minors may break).
 
 name: Release
 
@@ -82,3 +85,21 @@ jobs:
             git push -f origin "refs/tags/$major"
             echo "Moved $major to $tag."
           fi
+
+      - name: Tag the cache action
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="$(tr -d '[:space:]' < cache/VERSION)"
+          tag="cache-v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists."
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "cache $version" \
+            --notes "RelayRunner cache action $version. See cache/README.md." --latest=false
+          line="cache-v$(cut -d. -f1-2 <<<"$version")"
+          git tag -f "$line" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$line"
+          echo "Moved $line to $tag."

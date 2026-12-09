@@ -171,3 +171,13 @@ RelayRunner lints the commit in its own sandbox, with no internet access, and po
 ## Versions
 
 Use `@v1` to get fixes and new features without breaking changes, or pin a release tag or commit SHA. See [releases](https://github.com/relayrunner/actions/releases).
+
+## Keep caches between jobs
+
+[`relayrunner/actions/cache`](cache/README.md) keeps your tools' caches and any directories you name between jobs, on whichever runner the job lands on:
+
+```yaml
+      - uses: relayrunner/actions/cache@cache-v0.1
+        with:
+          cache: npm, docker
+```
