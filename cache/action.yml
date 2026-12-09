@@ -1,0 +1,54 @@
+name: RelayRunner cache
+description: >
+  Keeps the directories you list, or your tools' caches, between jobs. On RelayRunner's Modal
+  sandboxes each one is an archive on the repo's cache Volume: unpacked before the job, and packed
+  again after jobs that may save (push, schedule and manual runs on the default branch). Archives no
+  saving job has used for 7 days are deleted. On Blacksmith it uses a sticky disk, and anywhere else
+  it falls back to actions/cache with the same paths.
+inputs:
+  path:
+    description: Directories to keep, one per line. `~` is your home directory.
+    required: false
+    default: ""
+  cache:
+    description: "Tools whose caches to keep, comma- or line-separated: npm, pnpm, yarn, go, cargo, pip, uv, docker."
+    required: false
+    default: ""
+  key:
+    description: Names this cache. Jobs that use the same key share it. Most workflows leave the default.
+    required: false
+    default: default
+outputs:
+  backend:
+    description: Where the cache came from — modal-volume, blacksmith or actions-cache
+    value: ${{ steps.core.outputs.backend }}
+runs:
+  using: composite
+  steps:
+    # A composite action's `./` paths point at the caller's repo, so its own parts are named in full,
+    # at the same tag (cache-v0.1 moves with each 0.1.x release).
+    - id: core
+      uses: relayrunner/actions/cache/core@cache-v0.1
+      with:
+        path: ${{ inputs.path }}
+        cache: ${{ inputs.cache }}
+        key: ${{ inputs.key }}
+    # Blacksmith: one sticky disk per key, cloned at start and committed after the job.
+    - if: steps.core.outputs.backend == 'blacksmith'
+      uses: useblacksmith/stickydisk@v1
+      with:
+        key: ${{ steps.core.outputs.disk-key }}
+        path: ${{ steps.core.outputs.root }}
+    - if: steps.core.outputs.backend == 'blacksmith' && steps.core.outputs.docker == 'true'
+      uses: useblacksmith/setup-docker-builder@v1
+    - if: steps.core.outputs.backend == 'blacksmith'
+      uses: relayrunner/actions/cache/link@cache-v0.1
+      with:
+        root: ${{ steps.core.outputs.root }}
+        paths: ${{ steps.core.outputs.paths }}
+    - if: steps.core.outputs.backend == 'actions-cache'
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.core.outputs.paths }}
+        key: relayrunner-${{ inputs.key }}-${{ runner.os }}-${{ github.sha }}
+        restore-keys: relayrunner-${{ inputs.key }}-${{ runner.os }}-

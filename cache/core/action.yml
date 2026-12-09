@@ -1,0 +1,16 @@
+name: RelayRunner cache core
+description: Restores and saves the cache on RelayRunner's cache Volume, or picks the fallback. Used by ../action.yml.
+inputs:
+  path: { description: see ../action.yml, default: "" }
+  cache: { description: see ../action.yml, default: "" }
+  key: { description: see ../action.yml, default: default }
+outputs:
+  backend: { description: see ../action.yml }
+  paths: { description: "The resolved paths, one per line (actions/cache fallback, Blacksmith link step)" }
+  disk-key: { description: "Blacksmith: the sticky disk's key" }
+  root: { description: "Blacksmith: where the sticky disk is mounted" }
+  docker: { description: "Blacksmith: whether to set up Blacksmith's Docker builder" }
+runs:
+  using: node24
+  main: main.js
+  post: post.js
