@@ -41,6 +41,19 @@ Output `backend` says where the cache came from: `modal-volume`, `blacksmith` or
 - **Blacksmith.** Jobs that may save get one sticky disk per key, with each path bound into it, and `docker` uses Blacksmith's own Docker builder (so only `docker buildx build` and `docker/build-push-action` are cached there). Other jobs use actions/cache.
 - **Anywhere else** (GitHub-hosted, other runner clouds, your machines): actions/cache with the same paths. `docker` isn't cached there; use a BuildKit cache backend.
 
+To cache Docker builds there too, turn on BuildKit's GitHub Actions cache only when this action falls back to actions/cache. Its `backend` output says which cache it used:
+
+```yaml
+- id: cache
+  uses: relayrunner/actions/cache@cache-v0.1
+  with:
+    cache: npm, docker
+- uses: docker/build-push-action@v6
+  with:
+    cache-from: ${{ steps.cache.outputs.backend == 'actions-cache' && 'type=gha' || '' }}
+    cache-to: ${{ steps.cache.outputs.backend == 'actions-cache' && 'type=gha,mode=max' || '' }}
+```
+
 ## Versions
 
 Follow `cache-v0.1`, which moves to each 0.1.x release. While the version starts with 0, a new minor (`cache-v0.2`) may change inputs. The version lives in `VERSION`; the Release workflow tags it.
