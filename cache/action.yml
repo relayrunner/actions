@@ -34,20 +34,22 @@ runs:
         path: ${{ inputs.path }}
         cache: ${{ inputs.cache }}
         key: ${{ inputs.key }}
-    # Blacksmith: one sticky disk per key, cloned at start and committed after the job.
-    - if: steps.core.outputs.backend == 'blacksmith'
+    # Blacksmith: one sticky disk per key, cloned at start and committed after the job. Docker
+    # needs none: setup-docker-builder keeps its layers. A step with no paths to keep is skipped,
+    # since actions/cache fails the job on an empty path (only `cache: docker` off Modal).
+    - if: steps.core.outputs.backend == 'blacksmith' && steps.core.outputs.paths != ''
       uses: useblacksmith/stickydisk@v1
       with:
         key: ${{ steps.core.outputs.disk-key }}
         path: ${{ steps.core.outputs.root }}
     - if: steps.core.outputs.backend == 'blacksmith' && steps.core.outputs.docker == 'true'
       uses: useblacksmith/setup-docker-builder@v1
-    - if: steps.core.outputs.backend == 'blacksmith'
+    - if: steps.core.outputs.backend == 'blacksmith' && steps.core.outputs.paths != ''
       uses: relayrunner/actions/cache/link@cache-v0.1
       with:
         root: ${{ steps.core.outputs.root }}
         paths: ${{ steps.core.outputs.paths }}
-    - if: steps.core.outputs.backend == 'actions-cache'
+    - if: steps.core.outputs.backend == 'actions-cache' && steps.core.outputs.paths != ''
       uses: actions/cache@v4
       with:
         path: ${{ steps.core.outputs.paths }}
