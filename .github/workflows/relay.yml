@@ -22,9 +22,9 @@
 # and the job that needs it doesn't start. Public repos never get a machine. A hosted provider
 # (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft,
 # Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill,
-# Homemade, Jog, Heaven) needs its own GitHub App installed on the org. Boat, BerryBox and Jog skip
-# public repos, and StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade skip
-# personal accounts.
+# Homemade, Jog, Heaven, bead) needs its own GitHub App installed on the org. Boat, BerryBox, Jog
+# and bead skip public repos, and StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and
+# Homemade skip personal accounts.
 #
 # One relay routes one job: a machine label can only be claimed once, so give each job that should
 # be able to run on a machine its own relay. Or route several jobs from one relay with `jobs`,
@@ -139,6 +139,9 @@ on:
         type: string
       heaven:
         description: Heaven runner label for this job, such as heaven-4vcpu-ubuntu-2404. Leave it out if the job shouldn't run on Heaven.
+        type: string
+      bead:
+        description: bead runner label for this job, such as bead or bead-large. Leave it out if the job shouldn't run on bead.
         type: string
     outputs:
       runner:

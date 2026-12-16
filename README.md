@@ -64,6 +64,7 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
 | `homemade` | The [Homemade](https://docs.homemade.dev/ci-runners) runner label to use, such as `homemade-small`. It must start with `homemade-`. Homemade runs organizations' repositories only. |
 | `jog` | The [Jog](https://usejog.com/docs/runners/) runner label to use, such as `jog-4vcpu` or `jog-max`. It must be `jog` or start with `jog-`. RelayRunner skips Jog for public repositories. |
 | `heaven` | The [Heaven](https://heaven.dev/docs/github-actions-runners) runner label to use, such as `heaven-4vcpu-ubuntu-2404` (2, 4, 8 or 16 vCPU). It must start with `heaven-`. |
+| `bead` | The [bead](https://docs.bead.run/use-cases/ci-cd) runner label to use, such as `bead` or `bead-large`. It must be `bead` or start with `bead-`. RelayRunner skips bead for public repositories. |
 | `runs-on` | The [RunsOn](https://runs-on.com) runner label to use, as one label, such as `runs-on=${{ github.run_id }}/runner=2cpu-linux-x64`. |
 
 ```yaml
@@ -122,7 +123,7 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
   ```
 
 - **Public repositories never run on your machines.** RelayRunner skips machines for a public repository's jobs, so give them a `github` label. In an organization, their relay job only runs if the Default runner group allows public repositories. Public repositories on a personal account need no setting.
-- **Hosted providers need their own GitHub App.** RelayRunner only hands the job a label, so the provider's GitHub App (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft, Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill, Homemade, Jog or Heaven) must be installed on the repository's owner. RelayRunner can't see a provider's capacity, so its step always takes a job with one of its labels, public repositories included. The exceptions: Boat, BerryBox and Jog refuse public repositories (Jog refuses outsiders' runs and doesn't hand them back), so RelayRunner skips them for those, and StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade only run organizations' repositories, so RelayRunner skips them for personal accounts.
+- **Hosted providers need their own GitHub App.** RelayRunner only hands the job a label, so the provider's GitHub App (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft, Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill, Homemade, Jog, Heaven or bead) must be installed on the repository's owner. RelayRunner can't see a provider's capacity, so its step always takes a job with one of its labels, public repositories included. The exceptions: Boat, BerryBox, Jog and bead refuse public repositories, so RelayRunner skips them for those, and StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade only run organizations' repositories, so RelayRunner skips them for personal accounts.
 - **The relay waits for RelayRunner.** If the App isn't installed, or RelayRunner can't be reached, the relay job stays queued until GitHub gives up on it, after 24 hours.
 - **The relay appears as `relay / RelayRunner`** in your workflow run.
 
