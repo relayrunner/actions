@@ -10,8 +10,8 @@
 #       needs: relay
 #       runs-on: ${{ needs.relay.outputs.runner }}
 #
-# The job says what it needs (`os`, `arch`, `cpus`), and every provider in the workspace's runner
-# order can take it, each with its smallest runner that fits. Or it names exact labels, one input
+# The job says what it needs (`os`, `arch`, `cpus`), and each provider with a matching label
+# offers its smallest runner that fits. Or the job names exact labels, one input
 # per provider, and only those providers take it. With both, the named providers use their label
 # as written and the rest are sized. The runner order in the RelayRunner dashboard decides which
 # provider to try first.
@@ -22,7 +22,7 @@
 # and the job that needs it doesn't start. Public repos never get a machine. A hosted provider
 # (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft,
 # Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill,
-# Homemade, Jog, Heaven) needs its own GitHub App installed on the org. Boat, BerryBox and Jog skip
+# Homemade, Jog, Heaven) needs its own GitHub App installed on the org. Boat, BerryBox, Heaven and Jog skip
 # public repos, and StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade skip
 # personal accounts.
 #
@@ -138,7 +138,7 @@ on:
         description: Jog runner label for this job, such as jog-4vcpu. Leave it out if the job shouldn't run on Jog.
         type: string
       heaven:
-        description: Heaven runner label for this job, such as heaven-4vcpu-ubuntu-2404. Leave it out if the job shouldn't run on Heaven.
+        description: The heaven- label from Copy runs-on for your connected private repository. Choose the size in Heaven. See the README for how to add self-hosted, linux and x64 when Heaven is selected.
         type: string
     outputs:
       runner:

@@ -63,7 +63,7 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
 | `flamewill` | The [FlameWill](https://flamewill.com/docs/) runner label to use, such as `flamewill-4vcpu-16gb-ubuntu-2404`. It must start with `flamewill-`. FlameWill runs Linux Arm only, for organizations' repositories. |
 | `homemade` | The [Homemade](https://docs.homemade.dev/ci-runners) runner label to use, such as `homemade-small`. It must start with `homemade-`. Homemade runs organizations' repositories only. |
 | `jog` | The [Jog](https://usejog.com/docs/runners/) runner label to use, such as `jog-4vcpu` or `jog-max`. It must be `jog` or start with `jog-`. RelayRunner skips Jog for public repositories. |
-| `heaven` | The [Heaven](https://heaven.dev/docs/github-actions-runners) runner label to use, such as `heaven-4vcpu-ubuntu-2404` (2, 4, 8 or 16 vCPU). It must start with `heaven-`. |
+| `heaven` | The `heaven-` label for a private repository connected to a funded [Heaven project](https://heaven.dev/docs/github-actions-runners). See [Heaven jobs](#heaven-jobs) for the required `runs-on` labels. |
 | `runs-on` | The [RunsOn](https://runs-on.com) runner label to use, as one label, such as `runs-on=${{ github.run_id }}/runner=2cpu-linux-x64`. |
 
 ```yaml
@@ -81,6 +81,33 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
       machine: self-hosted
       blacksmith: blacksmith-4vcpu-ubuntu-2404
       github: ubuntu-latest
+```
+
+### Heaven jobs
+
+Choose the runner size when you connect your private repository under **GitHub Actions** in a [Heaven project](https://heaven.dev/projects). New connections default to Medium (4 vCPU and 8 GiB of RAM). Under **Connected repositories**, choose **Copy runs-on**. Replace `heaven-example` below with the `heaven-` label from that line. Use the new label if you reconnect.
+
+Heaven assigns a separate label to each repository, so `auto` or a CPU count alone can't select it. The relay returns one label. The job adds the other three labels only when it runs on Heaven, keeping the original output for your machines and GitHub-hosted runners.
+
+```yaml
+name: Test
+on: workflow_dispatch
+jobs:
+  relay:
+    uses: relayrunner/actions/.github/workflows/relay.yml@v1
+    with:
+      machine: self-hosted, linux, x64
+      heaven: heaven-example
+      github: ubuntu-latest
+
+  test:
+    needs: relay
+    runs-on: >-
+      ${{ startsWith(needs.relay.outputs.runner, 'heaven-')
+          && fromJSON(format('[{0},"self-hosted","linux","x64"]', toJSON(needs.relay.outputs.runner)))
+          || needs.relay.outputs.runner }}
+    steps:
+      - run: uname -s
 ```
 
 ### Outputs
@@ -122,7 +149,7 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
   ```
 
 - **Public repositories never run on your machines.** RelayRunner skips machines for a public repository's jobs, so give them a `github` label. In an organization, their relay job only runs if the Default runner group allows public repositories. Public repositories on a personal account need no setting.
-- **Hosted providers need their own GitHub App.** RelayRunner only hands the job a label, so the provider's GitHub App (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft, Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill, Homemade, Jog or Heaven) must be installed on the repository's owner. RelayRunner can't see a provider's capacity, so its step always takes a job with one of its labels, public repositories included. The exceptions: Boat, BerryBox and Jog refuse public repositories (Jog refuses outsiders' runs and doesn't hand them back), so RelayRunner skips them for those, and StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade only run organizations' repositories, so RelayRunner skips them for personal accounts.
+- **Hosted providers need their own GitHub App.** RelayRunner only hands the job a label, so the provider's GitHub App (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft, Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill, Homemade, Jog or Heaven) must be installed on the repository's owner. RelayRunner can't see a provider's capacity, so its step always takes a job with one of its labels, public repositories included. The exceptions: Boat, BerryBox, Heaven and Jog refuse public repositories (Jog refuses outsiders' runs and doesn't hand them back), so RelayRunner skips them for those, and StarSling, Monk CI, Latchkey, BerryBox, Lizard, FlameWill and Homemade only run organizations' repositories, so RelayRunner skips them for personal accounts.
 - **The relay waits for RelayRunner.** If the App isn't installed, or RelayRunner can't be reached, the relay job stays queued until GitHub gives up on it, after 24 hours.
 - **The relay appears as `relay / RelayRunner`** in your workflow run.
 
