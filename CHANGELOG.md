@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.6.0
+
+### Minor Changes
+
+- 2939c35: `relay.yml` takes a `tuist` input, so RelayRunner can route a job to Tuist runners.
+
 ## 1.5.0
 
 ### Minor Changes
