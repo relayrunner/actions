@@ -14,7 +14,7 @@
 # order can take it, each with its smallest runner that fits. Or it names exact labels, one input
 # per provider, and only those providers take it. With both, the named providers use their label
 # as written and the rest are sized. The runner order in the RelayRunner dashboard decides which
-# provider to try first. `order: <name>` picks one of the workspace's named runner orders instead,
+# provider to try first. `router: <name>` picks one of the workspace's router configs instead,
 # such as one with only free steps for low-value jobs.
 #
 # The `relay` job below asks for the `relayrunner` label. RelayRunner's gateway answers it as a
@@ -66,8 +66,8 @@ on:
       cpus:
         description: The fewest CPUs the job needs. Each hosted provider gets its smallest runner with at least this many, and a machine needs at least this many cores. Leave it out to use the job's size from the dashboard's Router page.
         type: number
-      order:
-        description: The name of a runner order the workspace keeps, such as `lite`, for this job to walk instead of the repository's or the workspace's. The relay fails if the workspace has no order by that name. Leave it out for the usual order.
+      router:
+        description: The name of a router config the workspace keeps, such as `lite`. The job walks that config's runner order instead of the repository's or the workspace's. The relay fails if the workspace has no config by that name. Leave it out for the usual order.
         type: string
       machine:
         description: Comma-separated labels a workspace machine must have, all of them, to run this job. Use `self-hosted` for any machine, or narrow it, such as `macOS, ARM64`. Leave it out if the job shouldn't run on your machines.
