@@ -34,6 +34,24 @@ The relay job doesn't use a runner or bill any minutes. RelayRunner answers it d
 
 Every provider in your runner order can take a job that sets any of these. A provider with no runner that fits, such as one with no macOS runners, is skipped, and the Activity page says why.
 
+### Which runner order
+
+| Input | Description |
+| --- | --- |
+| `order` | The name of a runner order your workspace keeps, such as `lite`. The job walks that order instead of its repository's or the workspace's. Leave it out for the usual order. |
+
+Named orders let some jobs follow different rules without listing labels by hand, such as keeping low-value checks on free steps only:
+
+```yaml
+jobs:
+  relay-lint:
+    uses: relayrunner/actions/.github/workflows/relay.yml@v1
+    with:
+      order: lite
+```
+
+If the workspace has no order by that name, the relay fails with the reason rather than walk another order. Create named orders on the dashboard's Router page. An entry of `jobs` can set its own `order`; otherwise it uses the relay's.
+
 ### Exact labels
 
 To use a specific label, give the provider's input below. With `os`, `arch` or `cpus` set, that provider uses your label as written and the others are still sized for the job. Without them, only the providers you name can take the job, and a provider you leave out is never used, even if it's in your runner order.
