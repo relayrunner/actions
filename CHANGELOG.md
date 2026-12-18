@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.7.0
+
+### Minor Changes
+
+- a594c14: The relay takes a `router` input that names one of the workspace's router configs, such as `router: lite`, so the job walks that config's runner order instead of its repository's or the workspace's.
+
 ## 1.6.0
 
 ### Minor Changes
