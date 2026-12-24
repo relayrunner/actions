@@ -147,6 +147,10 @@ on:
       tuist:
         description: Tuist runner label for this job, such as tuist-macos or tuist-linux. Leave it out if the job shouldn't run on Tuist.
         type: string
+      continue-on-error:
+        description: Set to true so a failed relay job doesn't fail the run. The `runner` output is then empty, so give the next job a fallback runner and let it run when the relay fails. See the README for an example.
+        type: boolean
+        default: false
     outputs:
       runner:
         description: The label to put in the next job's runs-on.
@@ -159,6 +163,8 @@ jobs:
   relay:
     name: RelayRunner
     runs-on: relayrunner
+    # Callers can't set continue-on-error on a job that uses a reusable workflow, so it's set here.
+    continue-on-error: ${{ inputs.continue-on-error }}
     # The gateway claims this job like a runner, so it is handed the job's GITHUB_TOKEN and cache
     # access. It uses neither, so the job asks for no token scopes and no cache.
     permissions: {}

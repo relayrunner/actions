@@ -102,6 +102,23 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
       github: ubuntu-latest
 ```
 
+### When the relay fails
+
+By default a failed relay job fails the run. Set `continue-on-error: true` to keep the run green when the relay fails but the job after it can still run elsewhere:
+
+```yaml
+  relay:
+    uses: relayrunner/actions/.github/workflows/relay.yml@v1
+    with:
+      machine: self-hosted
+      continue-on-error: true
+
+  test:
+    needs: relay
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.relay.outputs.runner || 'ubuntu-latest' }}
+```
+
 ### Outputs
 
 | Output | Description |
