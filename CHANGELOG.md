@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.9.0
+
+### Minor Changes
+
+- 398db26: `relay.yml` takes a `beam` input, so RelayRunner can route a job to Beam runners.
+
 ## 1.8.0
 
 ### Minor Changes
