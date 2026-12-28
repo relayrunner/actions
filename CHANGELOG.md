@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.10.0
+
+### Minor Changes
+
+- 3c3fd64: Add a bead runner input.
+
 ## 1.9.0
 
 ### Minor Changes
