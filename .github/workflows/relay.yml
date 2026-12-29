@@ -23,9 +23,9 @@
 # and the job that needs it doesn't start. Public repos never get a machine. A hosted provider
 # (Blacksmith, Depot, Namespace, WarpBuild, Ubicloud, Boat, RunsOn, StarSling, Monk CI, Runloft,
 # Latchkey, BerryBox, Celesto, InstaBox, Lizard, Groundbox, Checklane, Avrea, Luxor, FlameWill,
-# Homemade, Jog, Heaven, Tuist, Beam, bead) needs its own GitHub App installed on the org. Boat,
-# BerryBox, Jog and bead skip public repos, and StarSling, Monk CI, Latchkey, BerryBox, Lizard,
-# FlameWill, Homemade and Tuist skip personal accounts.
+# Homemade, Jog, Heaven, Tuist, Beam, bead, Quiet Robot) needs its own GitHub App installed on the
+# org. Boat, BerryBox, Jog and bead skip public repos, and StarSling, Monk CI, Latchkey, BerryBox,
+# Lizard, FlameWill, Homemade and Tuist skip personal accounts.
 #
 # One relay routes one job: a machine label can only be claimed once, so give each job that should
 # be able to run on a machine its own relay. Or route several jobs from one relay with `jobs`,
@@ -152,6 +152,9 @@ on:
         type: string
       bead:
         description: bead runner label for this job, such as bead or bead-large. Leave it out if the job shouldn't run on bead.
+        type: string
+      quietrobot:
+        description: Quiet Robot runner label for this job, such as quietrobot-4cpu or quietrobot-ultra. Leave it out if the job shouldn't run on Quiet Robot.
         type: string
       continue-on-error:
         description: Set to true so a failed relay job doesn't fail the run. The `runner` output is then empty, so give the next job a fallback runner and let it run when the relay fails. See the README for an example.
