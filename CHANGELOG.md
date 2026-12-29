@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.11.0
+
+### Minor Changes
+
+- ba62fbb: Add a Quiet Robot runner input, `quietrobot`.
+
 ## 1.10.0
 
 ### Minor Changes
