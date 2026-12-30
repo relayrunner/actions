@@ -1,0 +1,34 @@
+name: quietrobot-new-repo
+
+# Sends two jobs through the relay to Quiet Robot at the same moment. On an account without a card
+# one job runs at a time there, so the second waits, or goes to a later step that can take it.
+# The labels differ, so the Router can tell which relay sent a job.
+on:
+  push:
+    branches: [claude/project-thread-yjmv0b]
+    paths: [.github/workflows/quietrobot-new-repo.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  relay-a:
+    uses: relayrunner/actions/.github/workflows/relay.yml@v1
+    with:
+      quietrobot: quietrobot-2cpu
+  relay-b:
+    uses: relayrunner/actions/.github/workflows/relay.yml@v1
+    with:
+      quietrobot: quietrobot-full-2cpu
+  a:
+    needs: relay-a
+    runs-on: ${{ needs.relay-a.outputs.runner }}
+    timeout-minutes: 5
+    steps:
+      - run: echo "$RUNNER_NAME"; nproc; sleep 60
+  b:
+    needs: relay-b
+    runs-on: ${{ needs.relay-b.outputs.runner }}
+    timeout-minutes: 5
+    steps:
+      - run: echo "$RUNNER_NAME"; nproc; sleep 60
