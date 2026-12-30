@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.12.0
+
+### Minor Changes
+
+- c259f2c: Add a zipline runner input.
+
 ## 1.11.0
 
 ### Minor Changes
