@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.13.1
+
+### Patch Changes
+
+- 8a65a7c: The `heaven` input's docs name Heaven's current labels: `heaven-small`, `heaven-medium` and `heaven-large`.
+
 ## 1.13.0
 
 ### Minor Changes
