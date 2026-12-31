@@ -1,5 +1,11 @@
 # @relayrunner/actions
 
+## 1.13.0
+
+### Minor Changes
+
+- 733ad46: Add a House runner input, `house`.
+
 ## 1.12.0
 
 ### Minor Changes
