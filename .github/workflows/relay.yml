@@ -142,7 +142,7 @@ on:
         description: Jog runner label for this job, such as jog-4vcpu. Leave it out if the job shouldn't run on Jog.
         type: string
       heaven:
-        description: Heaven runner label for this job, such as heaven-4vcpu-ubuntu-2404. Leave it out if the job shouldn't run on Heaven.
+        description: Heaven runner label for this job, such as heaven-medium. Leave it out if the job shouldn't run on Heaven.
         type: string
       tuist:
         description: Tuist runner label for this job, such as tuist-macos or tuist-linux. Leave it out if the job shouldn't run on Tuist.

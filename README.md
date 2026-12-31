@@ -81,7 +81,7 @@ To use a specific label, give the provider's input below. With `os`, `arch` or `
 | `flamewill` | The [FlameWill](https://flamewill.com/docs/) runner label to use, such as `flamewill-4vcpu-16gb-ubuntu-2404`. It must start with `flamewill-`. FlameWill runs Linux Arm only, for organizations' repositories. |
 | `homemade` | The [Homemade](https://docs.homemade.dev/ci-runners) runner label to use, such as `homemade-small`. It must start with `homemade-`. Homemade runs organizations' repositories only. |
 | `jog` | The [Jog](https://usejog.com/docs/runners/) runner label to use, such as `jog-4vcpu` or `jog-max`. It must be `jog` or start with `jog-`. RelayRunner skips Jog for public repositories. |
-| `heaven` | The [Heaven](https://heaven.dev/docs/github-actions-runners) runner label to use, such as `heaven-4vcpu-ubuntu-2404` (2, 4, 8 or 16 vCPU). It must start with `heaven-`. |
+| `heaven` | The [Heaven](https://heaven.dev/docs/github-actions-runners) runner label to use, such as `heaven-medium`: `heaven-small` is 2 vCPU, `heaven-medium` 4 and `heaven-large` 8. It must start with `heaven-`. |
 | `tuist` | The [Tuist](https://tuist.dev/en/docs/guides/features/runners/ci-providers/github-actions) runner label to use: a profile's name with the `tuist-` prefix, such as `tuist-macos` or `tuist-linux`. It must start with `tuist-`. Tuist runs organizations' repositories only. |
 | `beam` | The [Beam](https://docs.beam.cloud/v2/vm/github-runners) runner label to use, such as `beam-4vcpu-ubuntu-2404` (2, 4, 8, 16 or 32 vCPU). It must start with `beam-`. |
 | `bead` | The [bead](https://docs.bead.run/use-cases/ci-cd) runner label to use, such as `bead` or `bead-large`. It must be `bead` or start with `bead-`. RelayRunner skips bead for public repositories. |
